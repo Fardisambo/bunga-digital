@@ -217,6 +217,25 @@ html, body {
   animation: cardIn 0.45s cubic-bezier(.25,1.4,.4,1) forwards;
 }
 
+/* Letter card scrolls as one continuous "catalog" (letter, then memory
+   photos one by one); only the close button stays fixed in place. */
+.letter-card {
+  padding: 0;
+}
+.letter-card.active {
+  display: flex;
+  flex-direction: column;
+}
+.letter-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  scroll-snap-type: y proximity;
+  padding: 38px 26px 30px;
+}
+
 @keyframes overlayFade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -299,6 +318,7 @@ html, body {
   position: absolute;
   top: 14px;
   right: 16px;
+  z-index: 2;
   background: none;
   border: none;
   font-size: 16px;
@@ -306,36 +326,41 @@ html, body {
   cursor: pointer;
 }
 
+.memory-title {
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 15px;
+  color: #5c2438;
+  text-align: left;
+  margin-top: 28px;
+  margin-bottom: 4px;
+}
+
 .memory-gallery {
   display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  -webkit-overflow-scrolling: touch;
-  padding: 6px 2px 14px;
-  margin-top: 10px;
+  flex-direction: column;
+  gap: 22px;
+  margin-top: 4px;
 }
 .memory-item {
-  flex: 0 0 auto;
   scroll-snap-align: start;
-  width: 110px;
   background: #fffaf0;
   border: 1px solid #ffe4bb;
-  border-radius: 12px;
-  padding: 6px 6px 8px;
+  border-radius: 14px;
+  padding: 8px 8px 10px;
   box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.35);
 }
 .memory-item img {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .memory-item figcaption {
-  margin-top: 6px;
-  font-size: 11px;
-  line-height: 1.3;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.4;
   color: #8a7480;
   text-align: center;
 }
@@ -347,10 +372,6 @@ html, body {
   text-align: left;
   white-space: pre-line;
   margin: 0 0 18px;
-  overflow-y: auto;
-  max-height: calc(100vh - 360px);
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
 }
 .letter-sign {
   text-align: right;
@@ -401,7 +422,8 @@ html, body {
   }
 
   .modal-card { padding: 30px 18px 24px; }
-  .memory-item { width: 88px; }
+  .letter-card { padding: 0; }
+  .letter-scroll { padding: 30px 18px 24px; }
 }
 
 @media (max-height: 600px) {
