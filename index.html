@@ -2,9 +2,10 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Laubloom | Karangan Bunga Mekar</title>
 <meta name="description" content="Laubloom - karangan bunga daisy, marigold, dan matahari yang mekar bersusun rapat dalam animasi.">
+<meta name="theme-color" content="#0a0805">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
@@ -21,10 +22,11 @@
     <p class="tagline"></p>
   </div>
 
-  <button class="replay-btn" id="replayBtn" aria-label="Mekar lagi">↻ Mekar Lagi</button>
-  <button class="letter-btn" id="letterBtn" aria-label="Buka surat">💌 Buka Surat</button>
-
-  <button id="musicToggle" class="music-toggle" aria-label="Toggle music">🔈</button>
+  <div class="bottom-controls">
+    <button class="letter-btn" id="letterBtn" aria-label="Buka surat">💌 Buka Surat</button>
+    <button id="musicToggle" class="music-toggle" aria-label="Toggle music">🔈</button>
+    <button class="replay-btn" id="replayBtn" aria-label="Mekar lagi">↻ Mekar Lagi</button>
+  </div>
   <audio id="bgAudio" loop autoplay muted preload="auto" src="assets/music/The%201975%20-%20About%20You%20Official.mp3"></audio>
 </main>
 

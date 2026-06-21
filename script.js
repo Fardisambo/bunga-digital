@@ -298,7 +298,7 @@ function plantBouquet() {
   const tieX = W / 2;
   const tieY = Math.min(H * 0.86, domeCy + domeR + 55);
 
-  const count = 120;
+  const count = W < 480 ? 70 : W < 768 ? 95 : 120;
   const heads = [];
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -360,7 +360,19 @@ function replay() {
 }
 
 replayBtn.addEventListener('click', replay);
-window.addEventListener('resize', () => plantBouquet());
+
+let lastResizeWidth = window.innerWidth;
+let resizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    // Ignore height-only changes (mobile address bar show/hide) to avoid
+    // re-triggering the whole bloom animation on scroll.
+    if (window.innerWidth === lastResizeWidth) return;
+    lastResizeWidth = window.innerWidth;
+    plantBouquet();
+  }, 200);
+});
 
 /* ---- Music autoplay ---- */
 const bgAudio = document.getElementById('bgAudio');
