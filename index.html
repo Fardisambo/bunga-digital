@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Laubloom | Karangan Bunga Mekar</title>
+<meta name="description" content="Laubloom - karangan bunga daisy, marigold, dan matahari yang mekar bersusun rapat dalam animasi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main class="bouquet-scene" id="garden">
+  <svg class="flowerfield" id="flowerField"></svg>
+
+  <div class="vignette"></div>
+
+  <div class="title-wrap" id="titleWrap">
+    <h1>i love you ella<span></span></h1>
+    <p class="tagline"></p>
+  </div>
+
+  <button class="replay-btn" id="replayBtn" aria-label="Mekar lagi">↻ Mekar Lagi</button>
+  <button class="letter-btn" id="letterBtn" aria-label="Buka surat">💌 Buka Surat</button>
+
+  <button id="musicToggle" class="music-toggle" aria-label="Toggle music">🔈</button>
+  <audio id="bgAudio" loop autoplay muted preload="auto" src="assets/music/The%201975%20-%20About%20You%20Official.mp3"></audio>
+</main>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-card" id="passwordCard">
+    <button class="modal-close" id="modalClose" aria-label="Tutup">✕</button>
+    <p class="modal-icon">🔒</p>
+    <h2>Surat Ini Terkunci</h2>
+    <p class="modal-sub">Masukkan kata sandi untuk membukanya</p>
+    <p class="modal-sub">clue tanggal spesial</p>
+    <input type="password" id="passwordInput" placeholder="Kata sandi..." autocomplete="off">
+    <button class="btn-unlock" id="submitPassword">Buka Surat</button>
+    <p class="error-text" id="errorText">Kata sandi salah, coba lagi.</p>
+  </div>
+
+  <div class="modal-card letter-card" id="letterCard">
+    <button class="modal-close" id="letterClose" aria-label="Tutup">✕</button>
+    <p class="modal-icon">💌</p>
+    <h2>Untuk my love</h2>
+    <p class="letter-body" id="letterBody"></p>
+    <p class="letter-sign">— orang favorite</p>
+    <button class="btn-continue" id="letterContinue" aria-label="Lanjut">Lanjut</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

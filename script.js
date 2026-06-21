@@ -1,0 +1,476 @@
+const NS = 'http://www.w3.org/2000/svg';
+const field = document.getElementById('flowerField');
+const titleWrap = document.getElementById('titleWrap');
+const replayBtn = document.getElementById('replayBtn');
+
+function el(tag, attrs = {}) {
+  const node = document.createElementNS(NS, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  return node;
+}
+
+function shade(hex, percent) {
+  const num = parseInt(hex.slice(1), 16);
+  let r = (num >> 16) + Math.round(255 * percent);
+  let g = ((num >> 8) & 0xff) + Math.round(255 * percent);
+  let b = (num & 0xff) + Math.round(255 * percent);
+  r = Math.min(255, Math.max(0, r));
+  g = Math.min(255, Math.max(0, g));
+  b = Math.min(255, Math.max(0, b));
+  return `#${((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1)}`;
+}
+
+function petalShape(s, widthRatio, curve) {
+  return `M0,0 C ${-s * widthRatio},${-s * curve} ${-s * widthRatio * 0.85},${-s * 0.9} 0,${-s} ` +
+         `C ${s * widthRatio * 0.85},${-s * 0.9} ${s * widthRatio},${-s * curve} 0,0 Z`;
+}
+
+function gradId(color) {
+  return 'grad-' + color.replace(/[^a-zA-Z0-9]/g, '');
+}
+
+function getGradientFill(defs, baseColor) {
+  const id = gradId(baseColor);
+  if (defs.querySelector(`#${id}`)) return `url(#${id})`;
+  const grad = el('radialGradient', { id, cx: '35%', cy: '28%', r: '78%' });
+  grad.appendChild(el('stop', { offset: '0%', 'stop-color': shade(baseColor, 0.4) }));
+  grad.appendChild(el('stop', { offset: '55%', 'stop-color': baseColor }));
+  grad.appendChild(el('stop', { offset: '100%', 'stop-color': shade(baseColor, -0.22) }));
+  defs.appendChild(grad);
+  return `url(#${id})`;
+}
+
+/* ---- Flower head builders (drawn around local origin 0,0) ---- */
+
+function buildDaisy(defs, petalColor, centerColor) {
+  const g = el('g');
+  const count = 15;
+  const s = 48;
+  const d = petalShape(s, 0.16, 0.32);
+  const petalFill = getGradientFill(defs, petalColor);
+  const centerFill = getGradientFill(defs, centerColor);
+  for (let i = 0; i < count; i++) {
+    const angle = (360 / count) * i;
+    const wrap = el('g', { transform: `rotate(${angle})` });
+    wrap.appendChild(el('path', { d, fill: petalFill, opacity: 0.95 }));
+    g.appendChild(wrap);
+  }
+  const disc = el('circle', { cx: 0, cy: 0, r: 13, fill: centerFill });
+  g.appendChild(disc);
+  for (let i = 0; i < 18; i++) {
+    const a = (Math.PI * 2 / 18) * i;
+    const r = 6 + (i % 3) * 2.2;
+    g.appendChild(el('circle', {
+      cx: Math.cos(a) * r, cy: Math.sin(a) * r, r: 0.9, fill: shade(centerColor, -0.35),
+    }));
+  }
+  return g;
+}
+
+function buildMarigold(defs, baseColor) {
+  const g = el('g');
+  const rings = [
+    { r: 38, count: 14, size: 17, sh: -0.18 },
+    { r: 27, count: 12, size: 14, sh: -0.05 },
+    { r: 17, count: 10, size: 10, sh: 0.1 },
+    { r: 8, count: 8, size: 6, sh: 0.25 },
+  ];
+  rings.forEach((ring, ri) => {
+    const fill = getGradientFill(defs, shade(baseColor, ring.sh));
+    const d = petalShape(ring.size, 0.65, 0.55);
+    for (let i = 0; i < ring.count; i++) {
+      const angle = (360 / ring.count) * i + ri * 12;
+      const wrap = el('g', { transform: `rotate(${angle}) translate(0 ${-ring.r + ring.size})` });
+      wrap.appendChild(el('path', { d, fill, opacity: 0.97 }));
+      g.appendChild(wrap);
+    }
+  });
+  return g;
+}
+
+function buildSunflower(defs, petalColor) {
+  const g = el('g');
+  const discR = 16;
+  g.appendChild(el('circle', { cx: 0, cy: 0, r: discR, fill: getGradientFill(defs, '#6b4423') }));
+  const count = 16;
+  const petalLen = 26;
+  const petalFill = getGradientFill(defs, petalColor);
+  for (let i = 0; i < count; i++) {
+    const angle = (360 / count) * i;
+    const s = petalLen;
+    const d = `M0,${-discR * 0.85} L ${-s * 0.18},${-discR * 0.85 - s * 0.7} Q 0,${-discR * 0.85 - s} ${s * 0.18},${-discR * 0.85 - s * 0.7} Z`;
+    const wrap = el('g', { transform: `rotate(${angle})` });
+    wrap.appendChild(el('path', { d, fill: petalFill, opacity: 0.96 }));
+    g.appendChild(wrap);
+  }
+  for (let ring = 0; ring < 2; ring++) {
+    const r = discR * (0.3 + ring * 0.35);
+    const seeds = 7 + ring * 7;
+    for (let s = 0; s < seeds; s++) {
+      const a = (Math.PI * 2 / seeds) * s + ring;
+      g.appendChild(el('circle', {
+        cx: Math.cos(a) * r, cy: Math.sin(a) * r, r: 1.3, fill: '#3d2716',
+      }));
+    }
+  }
+  return g;
+}
+
+function buildRose(defs, baseColor) {
+  const g = el('g');
+  const rings = [
+    { count: 8, size: 30, sh: -0.16, offset: 0 },
+    { count: 6, size: 21, sh: 0, offset: 22.5 },
+    { count: 5, size: 13, sh: 0.16, offset: 45 },
+  ];
+  rings.forEach((ring) => {
+    const fill = getGradientFill(defs, shade(baseColor, ring.sh));
+    const s = ring.size;
+    const d = `M0,0 C ${-s * 0.55},${-s * 0.3} ${-s * 0.4},${-s * 0.9} 0,${-s} C ${s * 0.4},${-s * 0.9} ${s * 0.55},${-s * 0.3} 0,0 Z`;
+    for (let i = 0; i < ring.count; i++) {
+      const angle = (360 / ring.count) * i + ring.offset;
+      const wrap = el('g', { transform: `rotate(${angle})` });
+      wrap.appendChild(el('path', { d, fill, opacity: 0.96 }));
+      g.appendChild(wrap);
+    }
+  });
+  const center = el('circle', { cx: 0, cy: 0, r: 4, fill: getGradientFill(defs, shade(baseColor, 0.3)) });
+  g.appendChild(center);
+  return g;
+}
+
+function buildDahlia(defs, baseColor) {
+  const g = el('g');
+  const rings = [
+    { r: 40, count: 16, size: 14, sh: -0.22 },
+    { r: 31, count: 14, size: 12, sh: -0.1 },
+    { r: 22, count: 12, size: 10, sh: 0.02 },
+    { r: 14, count: 10, size: 7, sh: 0.14 },
+    { r: 6, count: 8, size: 4, sh: 0.26 },
+  ];
+  rings.forEach((ring, ri) => {
+    const fill = getGradientFill(defs, shade(baseColor, ring.sh));
+    const s = ring.size;
+    const d = `M0,0 L ${-s * 0.22},${-s * 0.6} L 0,${-s} L ${s * 0.22},${-s * 0.6} Z`;
+    for (let i = 0; i < ring.count; i++) {
+      const angle = (360 / ring.count) * i + ri * 11;
+      const wrap = el('g', { transform: `rotate(${angle}) translate(0 ${-ring.r + ring.size})` });
+      wrap.appendChild(el('path', { d, fill, opacity: 0.97 }));
+      g.appendChild(wrap);
+    }
+  });
+  return g;
+}
+
+function buildRanunculus(defs, baseColor) {
+  const g = el('g');
+  const ringCount = 6;
+  for (let ri = 0; ri < ringCount; ri++) {
+    const r = 36 - ri * 6.2;
+    const count = Math.max(5, 14 - ri * 1.5);
+    const size = 11 - ri * 1.1;
+    const fill = getGradientFill(defs, shade(baseColor, -0.2 + ri * 0.08));
+    const d = `M0,0 C ${-size * 0.5},${-size * 0.25} ${-size * 0.5},${-size * 0.75} 0,${-size} C ${size * 0.5},${-size * 0.75} ${size * 0.5},${-size * 0.25} 0,0 Z`;
+    for (let i = 0; i < count; i++) {
+      const angle = (360 / count) * i + ri * 14;
+      const wrap = el('g', { transform: `rotate(${angle}) translate(0 ${-r + size})` });
+      wrap.appendChild(el('path', { d, fill, opacity: 0.97 }));
+      g.appendChild(wrap);
+    }
+  }
+  const eye = el('circle', { cx: 0, cy: 0, r: 4.5, fill: '#2e2218' });
+  g.appendChild(eye);
+  return g;
+}
+
+function buildLeafCluster(defs, color) {
+  const g = el('g');
+  const fill = getGradientFill(defs, color);
+  const count = 2 + Math.floor(Math.random() * 2);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * 360;
+    const s = 26 + Math.random() * 14;
+    const d = `M0,0 C ${-s * 0.32},${-s * 0.2} ${-s * 0.3},${-s * 0.8} 0,${-s} C ${s * 0.3},${-s * 0.8} ${s * 0.32},${-s * 0.2} 0,0 Z`;
+    const wrap = el('g', { transform: `rotate(${angle})` });
+    wrap.appendChild(el('path', { d, fill, opacity: 0.92 }));
+    g.appendChild(wrap);
+  }
+  return g;
+}
+
+const PALETTE = {
+  daisyWhite: { petal: '#fdfaf0', center: '#ffcc33' },
+  daisyCream: { petal: '#fff3d6', center: '#ff9a2e' },
+  marigoldGold: '#ffb627',
+  marigoldOrange: '#f08a1c',
+  marigoldPale: '#ffd76b',
+  sunflowerYellow: '#ffcc33',
+  sunflowerGold: '#ffb627',
+  roseRed: '#a8253f',
+  roseCrimson: '#c0263c',
+  rosePink: '#d9587a',
+  dahliaBurgundy: '#7a1f2b',
+  dahliaRed: '#9c2c3a',
+  ranunculusRed: '#b3392f',
+  ranunculusOrange: '#c2502f',
+  leafGreen: '#7c9468',
+  leafSage: '#94a87e',
+};
+
+function buildFlowerHead(defs) {
+  const r = Math.random();
+  // ~45% bunga merah (mawar, dahlia, ranunculus), ~45% kuning-putih, ~10% daun
+  if (r < 0.18) {
+    const c = [PALETTE.roseRed, PALETTE.roseCrimson, PALETTE.rosePink][Math.floor(Math.random() * 3)];
+    return { node: buildRose(defs, c) };
+  }
+  if (r < 0.31) {
+    const c = Math.random() < 0.5 ? PALETTE.dahliaBurgundy : PALETTE.dahliaRed;
+    return { node: buildDahlia(defs, c) };
+  }
+  if (r < 0.45) {
+    const c = Math.random() < 0.5 ? PALETTE.ranunculusRed : PALETTE.ranunculusOrange;
+    return { node: buildRanunculus(defs, c) };
+  }
+  if (r < 0.62) {
+    const p = Math.random() < 0.5 ? PALETTE.daisyWhite : PALETTE.daisyCream;
+    return { node: buildDaisy(defs, p.petal, p.center) };
+  }
+  if (r < 0.79) {
+    const colors = [PALETTE.marigoldGold, PALETTE.marigoldOrange, PALETTE.marigoldPale];
+    const c = colors[Math.floor(Math.random() * colors.length)];
+    return { node: buildMarigold(defs, c) };
+  }
+  if (r < 0.9) {
+    const sc = Math.random() < 0.5 ? PALETTE.sunflowerYellow : PALETTE.sunflowerGold;
+    return { node: buildSunflower(defs, sc) };
+  }
+  const lc = Math.random() < 0.5 ? PALETTE.leafGreen : PALETTE.leafSage;
+  return { node: buildLeafCluster(defs, lc) };
+}
+
+/* ---- Ribbon bow tied at the stem gathering point ---- */
+
+function buildRibbon(defs, x, y, color, size = 1.7) {
+  const g = el('g', { class: 'ribbon-pop' });
+  g.style.animationDelay = '1.7s';
+  const fill = getGradientFill(defs, color);
+  const s = size;
+
+  const loop = (side) => `M0,0 C ${side * 26 * s},${-18 * s} ${side * 30 * s},${10 * s} ${side * 6 * s},${14 * s} C ${side * 14 * s},${4 * s} ${side * 6 * s},${-4 * s} 0,0 Z`;
+  [-1, 1].forEach((side) => {
+    const wrap = el('g', { transform: `translate(${x} ${y})` });
+    wrap.appendChild(el('path', { d: loop(side), fill, opacity: 0.95 }));
+    g.appendChild(wrap);
+  });
+
+  const tail = (side) => `M0,0 L ${side * 9 * s},${36 * s} L ${side * 2 * s},${40 * s} L 0,${10 * s} Z`;
+  [-1, 1].forEach((side) => {
+    const wrap = el('g', { transform: `translate(${x} ${y})` });
+    wrap.appendChild(el('path', { d: tail(side), fill: shade(color, -0.1), opacity: 0.95 }));
+    g.appendChild(wrap);
+  });
+
+  const knot = el('circle', { cx: x, cy: y, r: 9 * s, fill: shade(color, 0.12) });
+  g.appendChild(knot);
+  return g;
+}
+
+/* ---- Layout: a held bouquet, gathered and tied at the bottom ---- */
+
+function plantBouquet() {
+  field.innerHTML = '';
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  field.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const defs = el('defs');
+  field.appendChild(defs);
+
+  const stemsGroup = el('g');
+  const headsGroup = el('g');
+  field.appendChild(stemsGroup);
+  field.appendChild(headsGroup);
+
+  const domeCx = W / 2;
+  const domeCy = H * 0.46;
+  const domeR = Math.min(W, H) * 0.3;
+  const tieX = W / 2;
+  const tieY = Math.min(H * 0.86, domeCy + domeR + 55);
+
+  const count = 120;
+  const heads = [];
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.sqrt(Math.random()) * domeR;
+    const x = domeCx + Math.cos(angle) * radius;
+    const y = domeCy + Math.sin(angle) * radius * 0.82 - radius * 0.12;
+    heads.push({ x, y, dist: radius });
+  }
+  heads.sort((a, b) => a.dist - b.dist);
+
+  heads.forEach((f, i) => {
+    const stemDelay = (i / heads.length) * 0.5;
+    const dx = f.x - tieX;
+    const dy = f.y - tieY;
+    const midX = tieX + dx * 0.5 + (Math.random() - 0.5) * 20;
+    const midY = tieY + dy * 0.5;
+    const len = Math.hypot(dx, dy) * 1.1;
+    const stem = el('path', {
+      class: 'stem-line',
+      d: `M ${tieX} ${tieY} Q ${midX} ${midY} ${f.x} ${f.y}`,
+      stroke: Math.random() < 0.5 ? '#4f7a45' : '#5e8a52',
+      'stroke-width': 3.4,
+      'stroke-dasharray': len,
+      'stroke-dashoffset': len,
+    });
+    stem.style.animationDelay = `${stemDelay}s`;
+    stemsGroup.appendChild(stem);
+
+    const { node } = buildFlowerHead(defs);
+    const scale = 0.6 + Math.random() * 0.5;
+    const rotation = Math.random() * 360;
+    const entranceDelay = 0.4 + (f.dist / domeR) * 1.4 + Math.random() * 0.3;
+
+    const posGroup = el('g', { transform: `translate(${f.x} ${f.y})`, class: 'flower-shadow' });
+    const enterGroup = el('g', { class: 'bloom-enter' });
+    enterGroup.style.animationDelay = `${entranceDelay}s`;
+
+    const idleGroup = el('g', { class: 'bloom-idle' });
+    idleGroup.style.animationDuration = `${4 + Math.random() * 3}s`;
+    idleGroup.style.animationDelay = `${entranceDelay + 0.9 + Math.random()}s`;
+
+    const scaleGroup = el('g', { transform: `scale(${scale}) rotate(${rotation})` });
+
+    scaleGroup.appendChild(node);
+    idleGroup.appendChild(scaleGroup);
+    enterGroup.appendChild(idleGroup);
+    posGroup.appendChild(enterGroup);
+    headsGroup.appendChild(posGroup);
+  });
+
+  field.appendChild(buildRibbon(defs, tieX, tieY, '#9c2c3a'));
+}
+
+function replay() {
+  titleWrap.style.animation = 'none';
+  void titleWrap.offsetWidth;
+  titleWrap.style.animation = '';
+  plantBouquet();
+}
+
+replayBtn.addEventListener('click', replay);
+window.addEventListener('resize', () => plantBouquet());
+
+/* ---- Music autoplay ---- */
+const bgAudio = document.getElementById('bgAudio');
+
+function startAutoplay() {
+  // Start playback muted (most browsers allow muted autoplay).
+  bgAudio.muted = true;
+  bgAudio.play().catch(() => {});
+
+  // On first user gesture, try to unmute and play audible audio.
+  const tryUnmute = () => {
+    bgAudio.muted = false;
+    bgAudio.play().catch(() => {
+      // If still blocked, keep muted; user can use the toggle button.
+      bgAudio.muted = true;
+    });
+    if (typeof updateMusicIcon === 'function') updateMusicIcon();
+  };
+
+  document.addEventListener('click', tryUnmute, { once: true });
+  document.addEventListener('keydown', tryUnmute, { once: true });
+}
+startAutoplay();
+
+/* ---- Music toggle button ---- */
+const musicToggle = document.getElementById('musicToggle');
+if (musicToggle) {
+  function updateMusicIcon() {
+    musicToggle.textContent = (bgAudio.paused || bgAudio.muted) ? '🔈' : '🔊';
+  }
+
+  musicToggle.addEventListener('click', () => {
+    if (bgAudio.muted) {
+      bgAudio.muted = false;
+      bgAudio.play().catch(() => {});
+    } else {
+      bgAudio.muted = true;
+    }
+    updateMusicIcon();
+  });
+
+  function updateMusicIcon() {
+    musicToggle.textContent = bgAudio.muted ? '🔈' : '🔊';
+    musicToggle.setAttribute('aria-label', bgAudio.muted ? 'Unmute music' : 'Mute music');
+  }
+
+  bgAudio.addEventListener('play', updateMusicIcon);
+  bgAudio.addEventListener('pause', updateMusicIcon);
+  updateMusicIcon();
+}
+
+/* ---- Password-gated letter ---- */
+/* TODO: ganti password dan isi surat di bawah ini dengan yang asli */
+const LETTER_PASSWORD = '060626';
+const LETTER_TEXT = `Halo sayang,
+
+Aku memang tidak pandai mengungkapkan perasaan dengan kata-kata yang indah. Terkadang, ada banyak hal yang ingin kusampaikan, tetapi semuanya hanya tersimpan dalam diam. Namun, satu hal yang ingin kamu tahu adalah bahwa kehadiranmu sangat berarti bagiku. Kamu hadir di saat-saat biasa maupun sulit, dan tanpa sadar membuat hariku terasa lebih ringan. Mungkin aku tidak selalu menunjukkannya, tetapi aku sangat bersyukur memilikimu dalam hidupku.
+
+Semoga kamu selalu sehangat bunga-bunga yang baru saja mekar di depanmu.`;
+
+const letterBtn = document.getElementById('letterBtn');
+const modalOverlay = document.getElementById('modalOverlay');
+const passwordCard = document.getElementById('passwordCard');
+const letterCard = document.getElementById('letterCard');
+const passwordInput = document.getElementById('passwordInput');
+const submitPassword = document.getElementById('submitPassword');
+const errorText = document.getElementById('errorText');
+const modalClose = document.getElementById('modalClose');
+const letterClose = document.getElementById('letterClose');
+const letterContinue = document.getElementById('letterContinue');
+const letterBody = document.getElementById('letterBody');
+
+letterBody.textContent = LETTER_TEXT;
+
+function openModal() {
+  modalOverlay.classList.add('open');
+  letterCard.classList.remove('active');
+  passwordCard.classList.add('active');
+  errorText.classList.remove('show');
+  passwordInput.value = '';
+  passwordInput.focus();
+}
+
+function closeModal() {
+  modalOverlay.classList.remove('open');
+}
+
+function tryUnlock() {
+  const value = passwordInput.value.trim().toLowerCase();
+  if (value === LETTER_PASSWORD.toLowerCase()) {
+    passwordCard.classList.remove('active');
+    letterCard.classList.add('active');
+  } else {
+    errorText.classList.add('show');
+    passwordCard.classList.remove('shake');
+    void passwordCard.offsetWidth;
+    passwordCard.classList.add('shake');
+  }
+}
+
+letterBtn.addEventListener('click', openModal);
+modalClose.addEventListener('click', closeModal);
+letterClose.addEventListener('click', closeModal);
+letterContinue.addEventListener('click', closeModal);
+modalOverlay.addEventListener('click', (e) => {
+  if (e.target === modalOverlay) closeModal();
+});
+submitPassword.addEventListener('click', tryUnlock);
+passwordInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') tryUnlock();
+});
+
+plantBouquet();
