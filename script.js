@@ -433,6 +433,63 @@ Aku memang tidak pandai mengungkapkan perasaan dengan kata-kata yang indah. Terk
 
 Semoga kamu selalu sehangat bunga-bunga yang baru saja mekar di depanmu.`;
 
+/* ---- Foto kenangan di dalam surat ---- */
+/* TODO: ganti caption di bawah dengan kata-kata/deskripsi yang kamu mau.
+   Untuk ganti/tambah foto: taruh file di folder assets/img/, lalu isi `src`
+   dengan path tersebut. Kosongkan/hapus `src` (atau set null) untuk memakai
+   foto demo placeholder. */
+const MEMORY_PHOTOS = [
+  { src: 'assets/img/memory-1.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-2.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-3.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-4.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-5.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-6.jpeg', caption: 'Tulis kata-katamu di sini' },
+];
+
+function placeholderPhoto(seed, label) {
+  const palettes = [
+    ['#ffd76b', '#f08a1c'],
+    ['#d9587a', '#7a1f2b'],
+    ['#94a87e', '#4f7a45'],
+    ['#fff3d6', '#ffb627'],
+  ];
+  const [from, to] = palettes[seed % palettes.length];
+  const svg = `<svg xmlns="${NS}" width="300" height="300">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="${from}"/>
+        <stop offset="100%" stop-color="${to}"/>
+      </linearGradient>
+    </defs>
+    <rect width="300" height="300" fill="url(#g)"/>
+    <text x="50%" y="50%" font-family="Poppins, sans-serif" font-size="20" fill="#ffffff"
+      text-anchor="middle" dominant-baseline="middle" opacity="0.9">${label}</text>
+  </svg>`;
+  return `data:image/svg+xml;base64,${btoa(svg)}`;
+}
+
+function renderMemoryGallery() {
+  const gallery = document.getElementById('memoryGallery');
+  if (!gallery) return;
+  gallery.innerHTML = '';
+  MEMORY_PHOTOS.forEach((photo, i) => {
+    const figure = document.createElement('figure');
+    figure.className = 'memory-item';
+    const img = document.createElement('img');
+    img.src = photo.src || placeholderPhoto(i, `Foto ${i + 1}`);
+    img.alt = photo.caption || `Foto kenangan ${i + 1}`;
+    img.loading = 'lazy';
+    figure.appendChild(img);
+    if (photo.caption) {
+      const figcaption = document.createElement('figcaption');
+      figcaption.textContent = photo.caption;
+      figure.appendChild(figcaption);
+    }
+    gallery.appendChild(figure);
+  });
+}
+
 const letterBtn = document.getElementById('letterBtn');
 const modalOverlay = document.getElementById('modalOverlay');
 const passwordCard = document.getElementById('passwordCard');
@@ -446,6 +503,7 @@ const letterContinue = document.getElementById('letterContinue');
 const letterBody = document.getElementById('letterBody');
 
 letterBody.textContent = LETTER_TEXT;
+renderMemoryGallery();
 
 function openModal() {
   modalOverlay.classList.add('open');
