@@ -298,7 +298,7 @@ function plantBouquet() {
   const tieX = W / 2;
   const tieY = Math.min(H * 0.86, domeCy + domeR + 55);
 
-  const count = W < 480 ? 70 : W < 768 ? 95 : 120;
+  const count = W < 480 ? 40 : W < 768 ? 65 : 120;
   const heads = [];
   for (let i = 0; i < count; i++) {
     const angle = Math.random() * Math.PI * 2;
@@ -357,6 +357,15 @@ function replay() {
   void titleWrap.offsetWidth;
   titleWrap.style.animation = '';
   plantBouquet();
+}
+
+function bloomAgain() {
+  const bloomElements = field.querySelectorAll('.bloom-enter');
+  bloomElements.forEach((el) => {
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = '';
+  });
 }
 
 replayBtn.addEventListener('click', replay);
@@ -469,26 +478,49 @@ function placeholderPhoto(seed, label) {
   return `data:image/svg+xml;base64,${btoa(svg)}`;
 }
 
+let memoryIndex = 0;
+
 function renderMemoryGallery() {
-  const gallery = document.getElementById('memoryGallery');
-  if (!gallery) return;
-  gallery.innerHTML = '';
+  const track = document.getElementById('memoryTrack');
+  const indicators = document.getElementById('memoryIndicators');
+  if (!track || !indicators) return;
+  track.innerHTML = '';
+  indicators.innerHTML = '';
   MEMORY_PHOTOS.forEach((photo, i) => {
-    const figure = document.createElement('figure');
-    figure.className = 'memory-item';
+    const slide = document.createElement('figure');
+    slide.className = 'memory-slide';
     const img = document.createElement('img');
     img.src = photo.src || placeholderPhoto(i, `Foto ${i + 1}`);
     img.alt = photo.caption || `Foto kenangan ${i + 1}`;
     img.loading = 'lazy';
-    figure.appendChild(img);
+    slide.appendChild(img);
     if (photo.caption) {
       const figcaption = document.createElement('figcaption');
       figcaption.textContent = photo.caption;
-      figure.appendChild(figcaption);
+      slide.appendChild(figcaption);
     }
-    gallery.appendChild(figure);
+    track.appendChild(slide);
+
+    const dot = document.createElement('button');
+    dot.setAttribute('aria-label', `Foto ${i + 1}`);
+    dot.addEventListener('click', () => showMemorySlide(i));
+    indicators.appendChild(dot);
   });
 }
+
+function showMemorySlide(idx) {
+  const track = document.getElementById('memoryTrack');
+  const indicators = document.getElementById('memoryIndicators');
+  const count = MEMORY_PHOTOS.length || 1;
+  memoryIndex = (idx + count) % count;
+  if (track) track.style.transform = `translateX(${-memoryIndex * 100}%)`;
+  if (indicators) {
+    Array.from(indicators.children).forEach((b, i) => b.classList.toggle('active', i === memoryIndex));
+  }
+}
+
+function nextMemorySlide() { showMemorySlide(memoryIndex + 1); }
+function prevMemorySlide() { showMemorySlide(memoryIndex - 1); }
 
 const letterBtn = document.getElementById('letterBtn');
 const modalOverlay = document.getElementById('modalOverlay');
@@ -500,7 +532,13 @@ const errorText = document.getElementById('errorText');
 const modalClose = document.getElementById('modalClose');
 const letterClose = document.getElementById('letterClose');
 const letterContinue = document.getElementById('letterContinue');
+const letterFinish = document.getElementById('letterFinish');
 const letterBody = document.getElementById('letterBody');
+const letterText = document.getElementById('letterText');
+const memorySection = document.getElementById('memorySection');
+const memoryPrev = document.getElementById('memoryPrev');
+const memoryNext = document.getElementById('memoryNext');
+let memoryTouchStartX = 0;
 
 letterBody.textContent = LETTER_TEXT;
 renderMemoryGallery();
@@ -512,6 +550,9 @@ function openModal() {
   errorText.classList.remove('show');
   passwordInput.value = '';
   passwordInput.focus();
+  letterText.classList.remove('hide');
+  memorySection.classList.remove('show');
+  letterCard.querySelector('.letter-scroll').scrollTop = 0;
 }
 
 function closeModal() {
@@ -534,13 +575,40 @@ function tryUnlock() {
 letterBtn.addEventListener('click', openModal);
 modalClose.addEventListener('click', closeModal);
 letterClose.addEventListener('click', closeModal);
-letterContinue.addEventListener('click', closeModal);
+letterContinue.addEventListener('click', () => {
+  bloomAgain();
+  const bloomElements = field.querySelectorAll('.bloom-enter');
+  let maxDelay = 0;
+  bloomElements.forEach((element) => {
+    const delay = parseFloat(getComputedStyle(element).animationDelay) || 0;
+    maxDelay = Math.max(maxDelay, delay);
+  });
+  const bloomDuration = 0.9;
+  const waitMs = Math.round((maxDelay + bloomDuration + 0.15) * 1000);
+  setTimeout(() => {
+    letterText.classList.add('hide');
+    memorySection.classList.add('show');
+    showMemorySlide(0);
+    letterCard.querySelector('.letter-scroll').scrollTop = 0;
+  }, waitMs);
+});
+letterFinish.addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', (e) => {
   if (e.target === modalOverlay) closeModal();
 });
 submitPassword.addEventListener('click', tryUnlock);
 passwordInput.addEventListener('keydown', (e) => {
   if (e.key === 'Enter') tryUnlock();
+});
+
+memoryPrev && memoryPrev.addEventListener('click', prevMemorySlide);
+memoryNext && memoryNext.addEventListener('click', nextMemorySlide);
+
+const memoryTrackEl = document.getElementById('memoryTrack');
+memoryTrackEl.addEventListener('touchstart', (e) => { memoryTouchStartX = e.touches[0].clientX; });
+memoryTrackEl.addEventListener('touchend', (e) => {
+  const dx = e.changedTouches[0].clientX - memoryTouchStartX;
+  if (dx > 40) prevMemorySlide(); else if (dx < -40) nextMemorySlide();
 });
 
 plantBouquet();

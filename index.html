@@ -45,16 +45,32 @@
   <div class="modal-card letter-card" id="letterCard">
     <button class="modal-close" id="letterClose" aria-label="Tutup">✕</button>
     <div class="letter-scroll">
-      <p class="modal-icon">💌</p>
-      <h2>Untuk my love</h2>
-      <p class="letter-body" id="letterBody"></p>
-      <p class="letter-sign">— orang favorite</p>
-      <p class="memory-title">📷 Kenangan Kita</p>
-      <div class="memory-gallery" id="memoryGallery"></div>
-      <button class="btn-continue" id="letterContinue" aria-label="Lanjut">Lanjut</button>
+      <div class="letter-text" id="letterText">
+        <p class="modal-icon">💌</p>
+        <h2>Untuk my love</h2>
+        <p class="letter-body" id="letterBody"></p>
+        <p class="letter-sign">— orang favorite</p>
+        <button class="btn-continue" id="letterContinue" aria-label="Lanjut">Lanjut</button>
+      </div>
+
+      <div class="memory-section" id="memorySection">
+        <div class="memory-bloom memory-bloom-left" aria-hidden="true">🌸</div>
+        <div class="memory-bloom memory-bloom-right" aria-hidden="true">🌼</div>
+        <p class="memory-title">📷 Kenangan Kita</p>
+        <div class="memory-carousel" id="memoryCarousel">
+          <div class="memory-track" id="memoryTrack"></div>
+          <button class="memory-nav memory-prev" id="memoryPrev" aria-label="Foto sebelumnya">‹</button>
+          <button class="memory-nav memory-next" id="memoryNext" aria-label="Foto berikutnya">›</button>
+          <div class="memory-petals" aria-hidden="true">
+            <span>🌷</span><span>🌹</span><span>🌻</span><span>🌷</span><span>🌹</span>
+          </div>
+        </div>
+        <div class="memory-indicators" id="memoryIndicators" role="tablist"></div>
+        <button class="btn-continue" id="letterFinish" aria-label="Tutup surat">Tutup Surat</button>
+      </div>
     </div>
   </div>
-</div>
+  </div>
 
 <script src="script.js"></script>
 </body>

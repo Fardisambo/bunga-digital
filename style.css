@@ -117,6 +117,7 @@ html, body {
   transform-origin: center;
   transform: scale(0) rotate(-25deg);
   animation: bloomIn 0.9s cubic-bezier(.25,1.4,.4,1) forwards;
+  will-change: transform, opacity;
 }
 @keyframes bloomIn {
   to { opacity: 1; transform: scale(1) rotate(0deg); }
@@ -127,10 +128,15 @@ html, body {
   transform-box: fill-box;
   transform-origin: center;
   animation: idleSway ease-in-out infinite alternate;
+  will-change: transform;
 }
 @keyframes idleSway {
   from { transform: rotate(-2.5deg) scale(1); }
   to { transform: rotate(2.5deg) scale(1.02); }
+}
+
+@media (max-width: 767px) {
+  .bloom-idle { animation: none; }
 }
 
 .letter-btn {
@@ -326,44 +332,130 @@ html, body {
   cursor: pointer;
 }
 
+.letter-text {
+  transition: opacity 0.3s ease;
+}
+.letter-text.hide { display: none; }
+
+.memory-section {
+  display: none;
+  position: relative;
+  margin-top: 4px;
+  animation: memoryReveal 0.5s ease forwards;
+}
+.memory-section.show { display: block; }
+
+@keyframes memoryReveal {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .memory-title {
   font-family: 'Playfair Display', serif;
   font-style: italic;
   font-size: 15px;
   color: #5c2438;
-  text-align: left;
-  margin-top: 28px;
-  margin-bottom: 4px;
+  text-align: center;
+  margin-bottom: 14px;
 }
 
-.memory-gallery {
+.memory-bloom {
+  position: absolute;
+  font-size: 26px;
+  opacity: 0.8;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.15));
+}
+.memory-bloom-left { top: -10px; left: -6px; transform: rotate(-15deg); }
+.memory-bloom-right { top: -10px; right: -6px; transform: rotate(15deg) scaleX(-1); }
+
+.memory-carousel {
+  position: relative;
+  border-radius: 16px;
+  padding: 4px;
+  background: linear-gradient(135deg, #ffd9b0, #ffb6c8, #ffd9b0);
+}
+
+.memory-track {
   display: flex;
-  flex-direction: column;
-  gap: 22px;
-  margin-top: 4px;
-}
-.memory-item {
-  scroll-snap-align: start;
+  border-radius: 13px;
+  overflow: hidden;
   background: #fffaf0;
-  border: 1px solid #ffe4bb;
-  border-radius: 14px;
-  padding: 8px 8px 10px;
-  box-shadow: 0 6px 14px -8px rgba(0, 0, 0, 0.35);
+  transition: transform 420ms cubic-bezier(.22, .9, .3, 1);
+  will-change: transform;
 }
-.memory-item img {
+
+.memory-slide {
+  min-width: 100%;
+  position: relative;
+  margin: 0;
+}
+.memory-slide img {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  border-radius: 10px;
 }
-.memory-item figcaption {
-  margin-top: 8px;
-  font-size: 13px;
-  line-height: 1.4;
-  color: #8a7480;
+.memory-slide figcaption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 22px 14px 12px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(40, 18, 12, 0.65));
+  color: #fff8e8;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 14px;
   text-align: center;
 }
+
+.memory-petals {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  font-size: 16px;
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.memory-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.85);
+  border: none;
+  color: #c2547a;
+  font-size: 22px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+}
+.memory-prev { left: 10px; }
+.memory-next { right: 10px; }
+.memory-nav:hover { transform: translateY(-50%) scale(1.08); }
+
+.memory-indicators {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 26px 0 18px;
+}
+.memory-indicators button {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: none;
+  background: #ffd9b0;
+  cursor: pointer;
+  transition: transform 180ms ease, background 180ms ease;
+}
+.memory-indicators button.active { background: #d94f12; transform: scale(1.2); }
 
 .letter-card .letter-body {
   font-size: 15px;
