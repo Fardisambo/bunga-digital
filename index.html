@@ -18,7 +18,7 @@
   <div class="vignette"></div>
 
   <div class="title-wrap" id="titleWrap">
-    <h1>i love you Ella<span></span></h1>
+    <h1>i love you baby<span></span></h1>
     <p class="tagline"></p>
   </div>
 
@@ -29,6 +29,38 @@
   </div>
   <audio id="bgAudio" loop autoplay muted preload="auto" src="assets/music/The%201975%20-%20About%20You%20Official.mp3"></audio>
 </main>
+
+<div class="bloom-screen" id="bloomScreen" aria-hidden="true">
+  <svg class="bloom-field-layer" id="bloomFieldLayer" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="bloom-sparkles">
+    <span class="sparkle sp1">✨</span>
+    <span class="sparkle sp2">✨</span>
+    <span class="sparkle sp3">✨</span>
+    <span class="sparkle sp4">✨</span>
+    <span class="sparkle sp5">✨</span>
+    <span class="sparkle sp6">✨</span>
+  </div>
+  <div class="bloom-petals-float">
+    <span class="float-petal fp1">🌼</span>
+    <span class="float-petal fp2">🌼</span>
+    <span class="float-petal fp3">🌼</span>
+    <span class="float-petal fp4">🌼</span>
+    <span class="float-petal fp5">🌼</span>
+    <span class="float-petal fp6">🌼</span>
+    <span class="float-petal fp7">🌼</span>
+    <span class="float-petal fp8">🌼</span>
+  </div>
+  <span class="bloom-butterfly">🦋</span>
+  <div class="bloom-center-glow" aria-hidden="true"></div>
+  <figure class="bloom-photo-frame" id="bloomPhotoFrame" aria-hidden="true">
+    <span class="frame-corner fc-tl">🌸</span>
+    <span class="frame-corner fc-tr">🌼</span>
+    <span class="frame-corner fc-bl">🌼</span>
+    <span class="frame-corner fc-br">🌸</span>
+    <img id="bloomPhotoImg" src="" alt="" />
+    <span class="frame-sheen"></span>
+  </figure>
+</div>
 
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card" id="passwordCard">
@@ -54,16 +86,41 @@
       </div>
 
       <div class="memory-section" id="memorySection">
+        <div class="memory-bokeh" aria-hidden="true">
+          <span class="bokeh b1"></span>
+          <span class="bokeh b2"></span>
+          <span class="bokeh b3"></span>
+          <span class="bokeh b4"></span>
+        </div>
         <div class="memory-bloom memory-bloom-left" aria-hidden="true">🌸</div>
         <div class="memory-bloom memory-bloom-right" aria-hidden="true">🌼</div>
-        <p class="memory-title">📷 Kenangan Kita</p>
+        <div class="memory-bloom memory-bloom-bl" aria-hidden="true">🌷</div>
+        <div class="memory-bloom memory-bloom-br" aria-hidden="true">🌼</div>
+        <p class="memory-title">Kesayangan akuu</p>
         <div class="memory-carousel" id="memoryCarousel">
-          <div class="memory-track" id="memoryTrack"></div>
+          <div class="memory-falling-petals" aria-hidden="true">
+            <span class="mfp mfp1">🌸</span>
+            <span class="mfp mfp2">🌷</span>
+            <span class="mfp mfp3">🌼</span>
+            <span class="mfp mfp4">🌸</span>
+            <span class="mfp mfp5">🌷</span>
+            <span class="mfp mfp6">🌼</span>
+            <span class="mfp mfp7">🌸</span>
+            <span class="mfp mfp8">🌷</span>
+          </div>
+          <div class="memory-sparkles" aria-hidden="true">
+            <span class="msp msp1">✨</span>
+            <span class="msp msp2">✨</span>
+            <span class="msp msp3">✨</span>
+            <span class="msp msp4">✨</span>
+          </div>
+          <div class="memory-viewport">
+            <div class="memory-track" id="memoryTrack"></div>
+          </div>
+          <div class="memory-sweep" id="memorySweep" aria-hidden="true"></div>
+          <div class="memory-burst" id="memoryBurst" aria-hidden="true"></div>
           <button class="memory-nav memory-prev" id="memoryPrev" aria-label="Foto sebelumnya">‹</button>
           <button class="memory-nav memory-next" id="memoryNext" aria-label="Foto berikutnya">›</button>
-          <div class="memory-petals" aria-hidden="true">
-            <span>🌷</span><span>🌹</span><span>🌻</span><span>🌷</span><span>🌹</span>
-          </div>
         </div>
         <div class="memory-indicators" id="memoryIndicators" role="tablist"></div>
         <button class="btn-continue" id="letterFinish" aria-label="Tutup surat">Tutup Surat</button>

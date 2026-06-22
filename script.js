@@ -335,6 +335,7 @@ function plantBouquet() {
     const posGroup = el('g', { transform: `translate(${f.x} ${f.y})`, class: 'flower-shadow' });
     const enterGroup = el('g', { class: 'bloom-enter' });
     enterGroup.style.animationDelay = `${entranceDelay}s`;
+    enterGroup.addEventListener('animationend', () => { enterGroup.style.willChange = 'auto'; }, { once: true });
 
     const idleGroup = el('g', { class: 'bloom-idle' });
     idleGroup.style.animationDuration = `${4 + Math.random() * 3}s`;
@@ -357,15 +358,6 @@ function replay() {
   void titleWrap.offsetWidth;
   titleWrap.style.animation = '';
   plantBouquet();
-}
-
-function bloomAgain() {
-  const bloomElements = field.querySelectorAll('.bloom-enter');
-  bloomElements.forEach((el) => {
-    el.style.animation = 'none';
-    void el.offsetWidth;
-    el.style.animation = '';
-  });
 }
 
 replayBtn.addEventListener('click', replay);
@@ -409,10 +401,6 @@ startAutoplay();
 /* ---- Music toggle button ---- */
 const musicToggle = document.getElementById('musicToggle');
 if (musicToggle) {
-  function updateMusicIcon() {
-    musicToggle.textContent = (bgAudio.paused || bgAudio.muted) ? '🔈' : '🔊';
-  }
-
   musicToggle.addEventListener('click', () => {
     if (bgAudio.muted) {
       bgAudio.muted = false;
@@ -448,12 +436,12 @@ Semoga kamu selalu sehangat bunga-bunga yang baru saja mekar di depanmu.`;
    dengan path tersebut. Kosongkan/hapus `src` (atau set null) untuk memakai
    foto demo placeholder. */
 const MEMORY_PHOTOS = [
-  { src: 'assets/img/memory-1.jpeg', caption: 'Tulis kata-katamu di sini' },
-  { src: 'assets/img/memory-2.jpeg', caption: 'Tulis kata-katamu di sini' },
-  { src: 'assets/img/memory-3.jpeg', caption: 'Tulis kata-katamu di sini' },
-  { src: 'assets/img/memory-4.jpeg', caption: 'Tulis kata-katamu di sini' },
-  { src: 'assets/img/memory-5.jpeg', caption: 'Tulis kata-katamu di sini' },
-  { src: 'assets/img/memory-6.jpeg', caption: 'Tulis kata-katamu di sini' },
+  { src: 'assets/img/memory-1.jpeg', caption: 'cantiknya' },
+  { src: 'assets/img/memory-2.jpeg', caption: 'lucuya' },
+  { src: 'assets/img/memory-3.jpeg', caption: 'imutnya' },
+  { src: 'assets/img/memory-4.jpeg', caption: 'matanya' },
+  { src: 'assets/img/memory-5.jpeg', caption: 'rambutnya' },
+  { src: 'assets/img/memory-6.jpeg', caption: 'alisnya' },
 ];
 
 function placeholderPhoto(seed, label) {
@@ -492,7 +480,6 @@ function renderMemoryGallery() {
     const img = document.createElement('img');
     img.src = photo.src || placeholderPhoto(i, `Foto ${i + 1}`);
     img.alt = photo.caption || `Foto kenangan ${i + 1}`;
-    img.loading = 'lazy';
     slide.appendChild(img);
     if (photo.caption) {
       const figcaption = document.createElement('figcaption');
@@ -508,7 +495,34 @@ function renderMemoryGallery() {
   });
 }
 
-function showMemorySlide(idx) {
+const MEMORY_BURST_GLYPHS = ['🌸', '🌷', '🌼'];
+
+function playMemoryTransition() {
+  const sweep = document.getElementById('memorySweep');
+  const burst = document.getElementById('memoryBurst');
+  if (sweep) {
+    sweep.classList.remove('play');
+    void sweep.offsetWidth;
+    sweep.classList.add('play');
+  }
+  if (burst) {
+    burst.innerHTML = '';
+    for (let i = 0; i < 7; i++) {
+      const petal = document.createElement('span');
+      petal.className = 'burst-petal';
+      petal.textContent = MEMORY_BURST_GLYPHS[Math.floor(Math.random() * MEMORY_BURST_GLYPHS.length)];
+      const angle = (i / 7) * Math.PI * 2 + Math.random() * 0.4;
+      const dist = 50 + Math.random() * 40;
+      petal.style.setProperty('--bx', `${Math.cos(angle) * dist}px`);
+      petal.style.setProperty('--by', `${Math.sin(angle) * dist}px`);
+      petal.style.animationDelay = `${Math.random() * 0.1}s`;
+      burst.appendChild(petal);
+    }
+    window.setTimeout(() => { burst.innerHTML = ''; }, 900);
+  }
+}
+
+function showMemorySlide(idx, animate = true) {
   const track = document.getElementById('memoryTrack');
   const indicators = document.getElementById('memoryIndicators');
   const count = MEMORY_PHOTOS.length || 1;
@@ -517,6 +531,7 @@ function showMemorySlide(idx) {
   if (indicators) {
     Array.from(indicators.children).forEach((b, i) => b.classList.toggle('active', i === memoryIndex));
   }
+  if (animate) playMemoryTransition();
 }
 
 function nextMemorySlide() { showMemorySlide(memoryIndex + 1); }
@@ -538,7 +553,91 @@ const letterText = document.getElementById('letterText');
 const memorySection = document.getElementById('memorySection');
 const memoryPrev = document.getElementById('memoryPrev');
 const memoryNext = document.getElementById('memoryNext');
+const bloomScreen = document.getElementById('bloomScreen');
+const bloomPhotoImg = document.getElementById('bloomPhotoImg');
+const bloomFieldLayer = document.getElementById('bloomFieldLayer');
 let memoryTouchStartX = 0;
+
+function buildBloomField() {
+  if (!bloomFieldLayer || bloomFieldLayer.dataset.built) return;
+  bloomFieldLayer.dataset.built = '1';
+
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  bloomFieldLayer.setAttribute('viewBox', `0 0 ${W} ${H}`);
+
+  const defs = el('defs');
+  bloomFieldLayer.appendChild(defs);
+  const stemsGroup = el('g');
+  const headsGroup = el('g');
+  bloomFieldLayer.appendChild(stemsGroup);
+  bloomFieldLayer.appendChild(headsGroup);
+
+  const count = W < 480 ? 26 : W < 768 ? 48 : 90;
+  const cols = Math.ceil(Math.sqrt(count * (W / H)));
+  const rows = Math.ceil(count / cols);
+  const cellW = W / cols;
+  const cellH = H / rows;
+  const spots = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      const x = (col + 0.5) * cellW + (Math.random() - 0.5) * cellW * 0.7;
+      const y = (row + 0.5) * cellH + (Math.random() - 0.5) * cellH * 0.7;
+      spots.push({ x, y });
+    }
+  }
+  spots.sort(() => Math.random() - 0.5);
+  spots.length = Math.min(spots.length, count);
+
+  spots.forEach((spot, i) => {
+    const stemLen = 30 + Math.random() * 50;
+    const stemDelay = 0.1 + Math.random() * 0.7;
+    const stem = el('path', {
+      class: 'stem-line',
+      d: `M ${spot.x} ${spot.y + stemLen} L ${spot.x} ${spot.y}`,
+      stroke: Math.random() < 0.5 ? '#4f7a45' : '#5e8a52',
+      'stroke-width': 2.6,
+      'stroke-dasharray': stemLen,
+      'stroke-dashoffset': stemLen,
+    });
+    stem.style.animationDelay = `${stemDelay}s`;
+    stemsGroup.appendChild(stem);
+
+    const { node } = buildFlowerHead(defs);
+    const scale = 0.22 + Math.random() * 0.32;
+    const rotation = Math.random() * 360;
+    const entranceDelay = stemDelay + 0.3 + Math.random() * 1.1;
+
+    const posGroup = el('g', { transform: `translate(${spot.x} ${spot.y})`, class: 'flower-shadow' });
+    const enterGroup = el('g', { class: 'bloom-enter' });
+    enterGroup.style.animationDelay = `${entranceDelay}s`;
+
+    const idleGroup = el('g', { class: 'bloom-idle' });
+    idleGroup.style.animationDuration = `${4 + Math.random() * 3}s`;
+    idleGroup.style.animationDelay = `${entranceDelay + 0.6}s`;
+
+    const scaleGroup = el('g', { transform: `scale(${scale}) rotate(${rotation})` });
+    scaleGroup.appendChild(node);
+    idleGroup.appendChild(scaleGroup);
+    enterGroup.appendChild(idleGroup);
+    posGroup.appendChild(enterGroup);
+    headsGroup.appendChild(posGroup);
+  });
+}
+
+function showFullScreenBloom() {
+  if (!bloomScreen) return;
+  buildBloomField();
+  const photo = MEMORY_PHOTOS[0] || {};
+  bloomPhotoImg.src = photo.src || placeholderPhoto(0, photo.caption || 'Foto');
+  bloomPhotoImg.alt = photo.caption || '';
+  bloomScreen.classList.remove('active');
+  void bloomScreen.offsetWidth;
+  bloomScreen.classList.add('active');
+  window.setTimeout(() => {
+    bloomScreen.classList.remove('active');
+  }, 7600);
+}
 
 letterBody.textContent = LETTER_TEXT;
 renderMemoryGallery();
@@ -576,21 +675,16 @@ letterBtn.addEventListener('click', openModal);
 modalClose.addEventListener('click', closeModal);
 letterClose.addEventListener('click', closeModal);
 letterContinue.addEventListener('click', () => {
-  bloomAgain();
-  const bloomElements = field.querySelectorAll('.bloom-enter');
-  let maxDelay = 0;
-  bloomElements.forEach((element) => {
-    const delay = parseFloat(getComputedStyle(element).animationDelay) || 0;
-    maxDelay = Math.max(maxDelay, delay);
-  });
-  const bloomDuration = 0.9;
-  const waitMs = Math.round((maxDelay + bloomDuration + 0.15) * 1000);
+  letterText.classList.add('hide');
+  showFullScreenBloom();
+  memorySection.classList.remove('blooming');
   setTimeout(() => {
-    letterText.classList.add('hide');
     memorySection.classList.add('show');
-    showMemorySlide(0);
+    showMemorySlide(0, false);
     letterCard.querySelector('.letter-scroll').scrollTop = 0;
-  }, waitMs);
+    void memorySection.offsetWidth;
+    memorySection.classList.add('blooming');
+  }, 7300);
 });
 letterFinish.addEventListener('click', closeModal);
 modalOverlay.addEventListener('click', (e) => {
