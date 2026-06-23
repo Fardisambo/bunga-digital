@@ -414,6 +414,8 @@ if (musicToggle) {
   function updateMusicIcon() {
     musicToggle.textContent = bgAudio.muted ? '🔈' : '🔊';
     musicToggle.setAttribute('aria-label', bgAudio.muted ? 'Unmute music' : 'Mute music');
+    const homeMuteBtn = document.getElementById('homeMute');
+    if (homeMuteBtn) homeMuteBtn.textContent = bgAudio.muted ? '🔈' : '🔊';
   }
 
   bgAudio.addEventListener('play', updateMusicIcon);
@@ -658,6 +660,219 @@ function closeModal() {
   modalOverlay.classList.remove('open');
 }
 
+function buildFarewellStars() {
+  const stars = document.getElementById('farewellStars');
+  if (!stars || stars.dataset.built) return;
+  stars.dataset.built = '1';
+  const count = window.innerWidth < 480 ? 20 : 32;
+  for (let i = 0; i < count; i++) {
+    const dot = document.createElement('span');
+    dot.className = 'star-dot';
+    const size = 1.5 + Math.random() * 2;
+    dot.style.left = `${Math.random() * 100}%`;
+    dot.style.top = `${Math.random() * 100}%`;
+    dot.style.width = `${size}px`;
+    dot.style.height = `${size}px`;
+    dot.style.boxShadow = `0 0 ${size * 2}px ${size * 0.5}px rgba(255,255,255,0.7)`;
+    dot.style.animationDuration = `${1.4 + Math.random() * 1.6}s`;
+    dot.style.animationDelay = `${Math.random() * 1.5}s`;
+    stars.appendChild(dot);
+  }
+}
+
+function buildFarewellDust() {
+  const dust = document.getElementById('farewellDust');
+  if (!dust || dust.dataset.built) return;
+  dust.dataset.built = '1';
+  const count = window.innerWidth < 480 ? 9 : 14;
+  for (let i = 0; i < count; i++) {
+    const mote = document.createElement('span');
+    mote.className = 'dust-mote';
+    const size = 2 + Math.random() * 2.5;
+    mote.style.left = `${Math.random() * 100}%`;
+    mote.style.top = `${Math.random() * 100}%`;
+    mote.style.width = `${size}px`;
+    mote.style.height = `${size}px`;
+    mote.style.setProperty('--dx', `${(Math.random() - 0.5) * 70}px`);
+    mote.style.setProperty('--dy', `${-40 - Math.random() * 60}px`);
+    mote.style.animationDuration = `${4 + Math.random() * 3}s`;
+    mote.style.animationDelay = `${Math.random() * 3}s`;
+    dust.appendChild(mote);
+  }
+}
+
+/* ---- Final home screen: title, glowing heart, clickable memory icons ---- */
+/* TODO: ganti nama dan link Spotify/YouTube di bawah dengan yang asli */
+const HOME_RECIPIENT_NAME = 'Naraa';
+const HOME_TAGLINE = 'Dunia kecil kita';
+const HOME_SPOTIFY_URL = '';
+const HOME_YOUTUBE_URL = '';
+const HOME_TIPS = [
+  'Nara sayang, pencet tiap kenangan yang mengelilingi hati itu yaa',
+  'Setiap kotak kecil di sini nyimpen sepotong cerita kita',
+  'Pencet bouquet kalau mau lihat lagi rangkaian bunganya 💐',
+];
+
+const HOME_ICONS = [
+  { id: 'hi-1', type: 'photo', index: 0, label: 'Foto 1' },
+  { id: 'hi-2', type: 'photo', index: 1, label: 'Foto 2' },
+  { id: 'hi-3', type: 'photo', index: 2, label: 'Foto 3' },
+  { id: 'hi-4', type: 'spotify', label: 'Spotify' },
+  { id: 'hi-5', type: 'youtube', label: 'YouTube' },
+  { id: 'hi-6', type: 'bouquet', label: 'Bouquet' },
+];
+
+let homeTipIndex = 0;
+let homeTipTimer = null;
+let homeCaptionOverrideTimer = null;
+
+function showHomeCaption(text, opts = {}) {
+  const textEl = document.getElementById('homeCaptionText');
+  if (!textEl) return;
+  textEl.textContent = text;
+  if (opts.dotIndex !== undefined) updateHomeCaptionDots(opts.dotIndex);
+  if (homeCaptionOverrideTimer) clearTimeout(homeCaptionOverrideTimer);
+  if (opts.temporary) {
+    homeCaptionOverrideTimer = setTimeout(() => showHomeTip(homeTipIndex), 3800);
+  }
+}
+
+function updateHomeCaptionDots(activeIndex) {
+  const dots = document.getElementById('homeCaptionDots');
+  if (!dots) return;
+  Array.from(dots.children).forEach((d, i) => d.classList.toggle('active', i === activeIndex));
+}
+
+function showHomeTip(idx) {
+  homeTipIndex = (idx + HOME_TIPS.length) % HOME_TIPS.length;
+  showHomeCaption(HOME_TIPS[homeTipIndex], { dotIndex: homeTipIndex });
+}
+
+function startHomeTipRotation() {
+  const dots = document.getElementById('homeCaptionDots');
+  if (dots) {
+    dots.innerHTML = '';
+    HOME_TIPS.forEach(() => dots.appendChild(document.createElement('span')));
+  }
+  showHomeTip(0);
+  if (homeTipTimer) clearInterval(homeTipTimer);
+  homeTipTimer = setInterval(() => {
+    if (!homeCaptionOverrideTimer) showHomeTip(homeTipIndex + 1);
+  }, 4800);
+}
+
+function pulseHomeIcon(button) {
+  button.classList.remove('pulse');
+  void button.offsetWidth;
+  button.classList.add('pulse');
+}
+
+function handleHomeIconClick(icon, button) {
+  pulseHomeIcon(button);
+  const heartEl = document.getElementById('crystalHeartVideo');
+  if (heartEl) {
+    heartEl.classList.remove('pulse');
+    void heartEl.offsetWidth;
+    heartEl.classList.add('pulse');
+    setTimeout(() => heartEl.classList.remove('pulse'), 520);
+  }
+
+  if (icon.type === 'photo') {
+    const photo = MEMORY_PHOTOS[icon.index];
+    showHomeCaption(photo?.caption || `Foto ${icon.index + 1}`, { temporary: true });
+  } else if (icon.type === 'spotify') {
+    if (HOME_SPOTIFY_URL) {
+      window.open(HOME_SPOTIFY_URL, '_blank', 'noopener');
+    } else {
+      showHomeCaption('Tautan Spotify belum diisi, isi nanti yaa', { temporary: true });
+    }
+  } else if (icon.type === 'youtube') {
+    if (HOME_YOUTUBE_URL) {
+      window.open(HOME_YOUTUBE_URL, '_blank', 'noopener');
+    } else {
+      showHomeCaption('Tautan YouTube belum diisi, isi nanti yaa', { temporary: true });
+    }
+  } else if (icon.type === 'bouquet') {
+    showHomeCaption('Yuk lihat lagi rangkaian bunganya 💐', { temporary: true });
+    setTimeout(() => {
+      const farewellScreen = document.getElementById('farewellScreen');
+      farewellScreen?.classList.remove('active');
+      closeModal();
+    }, 900);
+  }
+}
+
+function buildHomeIcons() {
+  const wrap = document.getElementById('homeIcons');
+  if (!wrap || wrap.dataset.built) return;
+  wrap.dataset.built = '1';
+  HOME_ICONS.forEach((icon) => {
+    const button = document.createElement('button');
+    button.className = `home-icon ${icon.id}`;
+    button.type = 'button';
+    button.setAttribute('aria-label', icon.label);
+
+    const tile = document.createElement('span');
+    tile.className = 'home-icon-tile';
+    if (icon.type === 'photo') {
+      const photo = MEMORY_PHOTOS[icon.index] || {};
+      tile.style.backgroundImage = `url('${photo.src || placeholderPhoto(icon.index, icon.label)}')`;
+    } else {
+      button.classList.add('hi-dark');
+      tile.textContent = icon.type === 'spotify' ? '🎵' : icon.type === 'youtube' ? '▶' : '💐';
+    }
+    button.appendChild(tile);
+
+    const label = document.createElement('span');
+    label.className = 'home-icon-label';
+    label.textContent = icon.label;
+    button.appendChild(label);
+
+    button.addEventListener('click', () => handleHomeIconClick(icon, button));
+    wrap.appendChild(button);
+  });
+}
+
+function playFarewell() {
+  const farewellScreen = document.getElementById('farewellScreen');
+  if (!farewellScreen) { closeModal(); return; }
+
+  const kicker = document.getElementById('homeKicker');
+  const heading = document.getElementById('homeHeading');
+  if (kicker) kicker.textContent = `Khusus untuk ${HOME_RECIPIENT_NAME}`;
+  if (heading) heading.textContent = HOME_TAGLINE;
+
+  buildFarewellStars();
+  buildFarewellDust();
+  buildHomeIcons();
+  startHomeTipRotation();
+
+  farewellScreen.classList.remove('active');
+  void farewellScreen.offsetWidth;
+  farewellScreen.classList.add('active');
+
+  const heartEl = document.getElementById('crystalHeartVideo');
+  if (heartEl) {
+    heartEl.currentTime = 0;
+    heartEl.play().catch(() => {});
+  }
+
+  closeModal();
+}
+
+const homeMute = document.getElementById('homeMute');
+if (homeMute) {
+  homeMute.addEventListener('click', () => {
+    if (bgAudio.muted) {
+      bgAudio.muted = false;
+      bgAudio.play().catch(() => {});
+    } else {
+      bgAudio.muted = true;
+    }
+    updateMusicIcon();
+  });
+}
+
 function tryUnlock() {
   const value = passwordInput.value.trim().toLowerCase();
   if (value === LETTER_PASSWORD.toLowerCase()) {
@@ -686,7 +901,7 @@ letterContinue.addEventListener('click', () => {
     memorySection.classList.add('blooming');
   }, 7300);
 });
-letterFinish.addEventListener('click', closeModal);
+letterFinish.addEventListener('click', playFarewell);
 modalOverlay.addEventListener('click', (e) => {
   if (e.target === modalOverlay) closeModal();
 });

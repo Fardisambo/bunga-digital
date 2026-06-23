@@ -62,6 +62,51 @@
   </figure>
 </div>
 
+<div class="farewell-screen" id="farewellScreen" aria-hidden="true">
+  <div class="home-bg" aria-hidden="true"></div>
+  <div class="farewell-glow"></div>
+  <div class="farewell-stars" id="farewellStars" aria-hidden="true"></div>
+  <div class="farewell-dust" id="farewellDust" aria-hidden="true"></div>
+
+  <div class="home-title" id="homeTitle">
+    <p class="home-kicker" id="homeKicker">Khusus untuk Naraa</p>
+    <p class="home-rule" aria-hidden="true">— · —</p>
+    <h2 class="home-heading" id="homeHeading">Dunia kecil kita</h2>
+  </div>
+
+  <div class="heart-stage" id="heartStage">
+    <div class="heart-orbit-ring" aria-hidden="true"></div>
+    <div class="crystal-heart-wrap">
+      <video class="crystal-heart" id="crystalHeartVideo" muted loop playsinline aria-hidden="true">
+        <source src="assets/vidio/love.mp4" type="video/mp4">
+      </video>
+    </div>
+    <div class="heart-final-glow" aria-hidden="true"></div>
+  </div>
+
+  <div class="home-icons" id="homeIcons" aria-hidden="true"></div>
+
+  <div class="home-caption" id="homeCaption">
+    <p class="home-caption-text" id="homeCaptionText"></p>
+    <div class="home-caption-dots" id="homeCaptionDots"></div>
+  </div>
+
+  <button class="home-mute" id="homeMute" aria-label="Toggle music">🔈</button>
+
+  <div class="farewell-petals">
+    <span class="fwp fwp1">🌸</span>
+    <span class="fwp fwp2">🌼</span>
+    <span class="fwp fwp3">🌷</span>
+    <span class="fwp fwp4">🌸</span>
+    <span class="fwp fwp5">🌼</span>
+    <span class="fwp fwp6">🌷</span>
+    <span class="fwp fwp7">🌸</span>
+    <span class="fwp fwp8">🌼</span>
+    <span class="fwp fwp9">🌷</span>
+    <span class="fwp fwp10">🌸</span>
+  </div>
+</div>
+
 <div class="modal-overlay" id="modalOverlay">
   <div class="modal-card" id="passwordCard">
     <button class="modal-close" id="modalClose" aria-label="Tutup">✕</button>
@@ -71,7 +116,7 @@
     <p class="modal-sub">clue tanggal spesial</p>
     <input type="password" id="passwordInput" placeholder="Kata sandi..." autocomplete="off">
     <button class="btn-unlock" id="submitPassword">Buka Surat</button>
-    <p class="error-text" id="errorText">Kata sandi salah, coba lagi.</p>
+    <p class="error-text" id="errorText">lKata sandi salah, coba agi.</p>
   </div>
 
   <div class="modal-card letter-card" id="letterCard">
@@ -132,3 +177,14 @@
 <script src="script.js"></script>
 </body>
 </html>
+
+<!-- Finale overlay: emotional closing animation -->
+<div id="finale" class="finale" aria-hidden="true">
+  <div class="finale-inner">
+    <div id="finaleHeart" class="finale-heart">
+      <img id="finaleHeartImg" src="assets/img/heart.png" alt="heart"/>
+    </div>
+    <div id="finaleParticles" class="finale-particles" aria-hidden="true"></div>
+    <div id="finaleMessage" class="finale-message" aria-hidden="true">Terima kasih telah menjadi bagian dari dunia kecil kita ❤️</div>
+  </div>
+</div>
